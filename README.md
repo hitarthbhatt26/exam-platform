@@ -8,15 +8,22 @@ A full-stack AI-powered online examination platform inspired by **FMGE**, **NEET
 - **UI & Styling:** Tailwind CSS v4, Shadcn/UI-style Radix primitives, `next-themes` (Light & Dark themes)
 - **Icons:** Lucide React
 - **Analytics (Upcoming):** Recharts
-- **Backend & Auth (Upcoming):** Supabase
+- **Backend & Auth:** Supabase (`@supabase/supabase-js`, `@supabase/ssr`) with Row Level Security (RLS)
 
-## Phase 1: Project Setup and UI Foundation
+## Phase 1 & Phase 2: UI Foundation, Supabase Auth & Database Architecture
 
 ### Implemented Routes
 
-- **Public:** `/` (Landing Page), `/login`, `/register`
-- **Student Portal:** `/student/dashboard`, `/student/exams`, `/student/history`, `/student/profile`
-- **Admin Console:** `/admin/dashboard`, `/admin/exams`, `/admin/exams/create`, `/admin/questions`, `/admin/students`
+- **Public:** `/` (Landing Page), `/login`, `/register`, `/forgot-password`, `/reset-password`
+- **Auth Callbacks:** `/auth/callback`, `/auth/confirm`
+- **Student Portal (Protected — Student role):** `/student/dashboard`, `/student/exams`, `/student/history`, `/student/profile`
+- **Admin Console (Protected — Admin role):** `/admin/dashboard`, `/admin/exams`, `/admin/exams/create`, `/admin/questions`, `/admin/students`
+
+### Database Migrations (`supabase/migrations/`)
+
+- `0001_initial_schema.sql` — Tables (`profiles`, `examinations`, `exam_sections`, `questions`, `question_options`, `question_images`, `answer_keys`, `exam_attempts`, `student_responses`, `question_activity`, `exam_results`, `performance_reports`), enums, indexes, and `handle_new_user()` signup trigger.
+- `0002_rls_policies.sql` — Row Level Security policies and `is_admin()` helper enforcing strict Student vs. Admin separation.
+- `0003_storage_buckets.sql` — Private `exam-pdfs` and `question-images` storage buckets and access policies.
 
 ### Folder Structure
 
@@ -53,4 +60,5 @@ src/
    npm install
    npm run dev
    ```
-3. Open `http://localhost:3000`.
+3. Apply the SQL migrations in `supabase/migrations/` to your Supabase project (via Supabase SQL Editor or `supabase db push`).
+4. Open `http://localhost:3000` and run tests with `npm test`.

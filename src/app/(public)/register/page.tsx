@@ -2,7 +2,11 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { UserPlus, ArrowRight } from "lucide-react";
+import { UserPlus, ArrowRight, Loader2 } from "lucide-react";
+import {
+  registerStudentAction,
+  type AuthActionState,
+} from "@/app/actions/auth";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -22,16 +26,14 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 
+const initialState: AuthActionState = {};
+
 export default function RegisterPage() {
   const [track, setTrack] = React.useState("FMGE");
-  const [statusMessage, setStatusMessage] = React.useState<string | null>(null);
-
-  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    setStatusMessage(
-      `Account registration (${track} track) is a UI preview. Supabase Auth will be connected in a later phase.`
-    );
-  };
+  const [state, formAction, isPending] = React.useActionState(
+    registerStudentAction,
+    initialState
+  );
 
   return (
     <div className="mx-auto flex min-h-[calc(100vh-10rem)] max-w-md items-center px-4 py-12">
@@ -42,23 +44,34 @@ export default function RegisterPage() {
           </div>
           <CardTitle className="text-xl">Create your account</CardTitle>
           <CardDescription>
-            Register as an aspirant for FMGE, NEET, or JEE mock examinations.
+            Register as a student aspirant for FMGE, NEET, or JEE mock
+            examinations.
           </CardDescription>
         </CardHeader>
 
         <CardContent>
-          <form onSubmit={handleSubmit} className="space-y-4">
+          <form action={formAction} className="space-y-4">
+            <input type="hidden" name="targetTrack" value={track} />
+
             <div className="space-y-2">
               <Label htmlFor="fullName">Full name</Label>
-              <Input id="fullName" placeholder="Dr. Aarav Sharma" required />
+              <Input
+                id="fullName"
+                name="fullName"
+                placeholder="Dr. Aarav Sharma"
+                autoComplete="name"
+                required
+              />
             </div>
 
             <div className="space-y-2">
               <Label htmlFor="email">Email address</Label>
               <Input
                 id="email"
+                name="email"
                 type="email"
                 placeholder="aspirant@example.com"
+                autoComplete="email"
                 required
               />
             </div>
@@ -82,8 +95,11 @@ export default function RegisterPage() {
                 <Label htmlFor="password">Password</Label>
                 <Input
                   id="password"
+                  name="password"
                   type="password"
-                  placeholder="••••••••"
+                  placeholder="Min. 8 chars"
+                  autoComplete="new-password"
+                  minLength={8}
                   required
                 />
               </div>
@@ -91,22 +107,46 @@ export default function RegisterPage() {
                 <Label htmlFor="confirmPassword">Confirm</Label>
                 <Input
                   id="confirmPassword"
+                  name="confirmPassword"
                   type="password"
                   placeholder="••••••••"
+                  autoComplete="new-password"
+                  minLength={8}
                   required
                 />
               </div>
             </div>
 
-            {statusMessage ? (
-              <p className="rounded-md border border-primary/20 bg-primary/5 p-3 text-xs text-muted-foreground">
-                {statusMessage}
+            {state.error ? (
+              <p
+                role="alert"
+                className="rounded-md border border-destructive/30 bg-destructive/10 p-3 text-xs text-destructive"
+              >
+                {state.error}
               </p>
             ) : null}
 
-            <Button type="submit" className="w-full">
-              Create account
-              <ArrowRight className="h-4 w-4" />
+            {state.success ? (
+              <p
+                role="status"
+                className="rounded-md border border-emerald-500/30 bg-emerald-500/10 p-3 text-xs text-emerald-700 dark:text-emerald-400"
+              >
+                {state.success}
+              </p>
+            ) : null}
+
+            <Button type="submit" className="w-full" disabled={isPending}>
+              {isPending ? (
+                <>
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                  Creating account...
+                </>
+              ) : (
+                <>
+                  Create account
+                  <ArrowRight className="h-4 w-4" />
+                </>
+              )}
             </Button>
           </form>
         </CardContent>

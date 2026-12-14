@@ -3,18 +3,10 @@
 import * as React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import {
-  Menu,
-  X,
-  ArrowLeftRight,
-  LogOut,
-  ChevronRight,
-} from "lucide-react";
+import { Menu, X, LogOut, ChevronRight } from "lucide-react";
 import { cn } from "@/lib/utils";
-import {
-  studentNavItems,
-  adminNavItems,
-} from "@/config/navigation";
+import { studentNavItems, adminNavItems } from "@/config/navigation";
+import { logoutAction } from "@/app/actions/auth";
 import { BrandLogo } from "@/components/layout/brand-logo";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
 import { Button } from "@/components/ui/button";
@@ -29,20 +21,39 @@ import {
 
 interface AppShellProps {
   role: "student" | "admin";
+  userName?: string;
+  userEmail?: string;
   children: React.ReactNode;
 }
 
-export function AppShell({ role, children }: AppShellProps) {
-  const navItems = role === "student" ? studentNavItems : adminNavItems;
+function getInitials(name?: string, email?: string, fallback = "U"): string {
+  const source = name?.trim() || email?.trim() || fallback;
+  const parts = source.split(/\s+/);
+  if (parts.length >= 2) {
+    return `${parts[0][0]}${parts[1][0]}`.toUpperCase();
+  }
+  return source.slice(0, 2).toUpperCase();
+}
+
+export function AppShell({
+  role,
+  userName,
+  userEmail,
+  children,
+}: AppShellProps) {
   const pathname = usePathname();
   const [sidebarOpen, setSidebarOpen] = React.useState(false);
 
+  const navItems = role === "student" ? studentNavItems : adminNavItems;
   const isStudent = role === "student";
   const portalLabel = isStudent ? "Student Portal" : "Admin Console";
-  const switchHref = isStudent ? "/admin/dashboard" : "/student/dashboard";
-  const switchLabel = isStudent ? "Switch to Admin" : "Switch to Student";
-  const userInitials = isStudent ? "AS" : "AD";
-  const userDisplay = isStudent ? "Aspirant Preview" : "Administrator";
+  const userDisplay =
+    userName?.trim() || userEmail || (isStudent ? "Student" : "Administrator");
+  const userInitials = getInitials(
+    userName,
+    userEmail,
+    isStudent ? "ST" : "AD"
+  );
 
   const renderNavLinks = (onNavigate?: () => void) => (
     <nav className="flex-1 space-y-1 px-3 py-4">
@@ -84,19 +95,18 @@ export function AppShell({ role, children }: AppShellProps) {
 
         {renderNavLinks()}
 
-        <div className="border-t border-border p-4 space-y-2">
-          <Button variant="outline" size="sm" className="w-full justify-start" asChild>
-            <Link href={switchHref}>
-              <ArrowLeftRight className="h-3.5 w-3.5" />
-              {switchLabel}
-            </Link>
-          </Button>
-          <Button variant="ghost" size="sm" className="w-full justify-start text-muted-foreground" asChild>
-            <Link href="/">
+        <div className="border-t border-border p-4">
+          <form action={logoutAction}>
+            <Button
+              type="submit"
+              variant="ghost"
+              size="sm"
+              className="w-full justify-start text-muted-foreground hover:text-destructive"
+            >
               <LogOut className="h-3.5 w-3.5" />
-              Back to Public Site
-            </Link>
-          </Button>
+              Sign out
+            </Button>
+          </form>
         </div>
       </aside>
 
@@ -120,13 +130,18 @@ export function AppShell({ role, children }: AppShellProps) {
               </Button>
             </div>
             {renderNavLinks(() => setSidebarOpen(false))}
-            <div className="border-t border-border p-4 space-y-2">
-              <Button variant="outline" size="sm" className="w-full justify-start" asChild>
-                <Link href={switchHref} onClick={() => setSidebarOpen(false)}>
-                  <ArrowLeftRight className="h-3.5 w-3.5" />
-                  {switchLabel}
-                </Link>
-              </Button>
+            <div className="border-t border-border p-4">
+              <form action={logoutAction}>
+                <Button
+                  type="submit"
+                  variant="ghost"
+                  size="sm"
+                  className="w-full justify-start text-muted-foreground hover:text-destructive"
+                >
+                  <LogOut className="h-3.5 w-3.5" />
+                  Sign out
+                </Button>
+              </form>
             </div>
           </aside>
         </div>
@@ -148,9 +163,6 @@ export function AppShell({ role, children }: AppShellProps) {
             <Badge variant={isStudent ? "default" : "secondary"}>
               {portalLabel}
             </Badge>
-            <span className="hidden sm:inline text-xs text-muted-foreground">
-              UI Preview · Supabase Auth pending
-            </span>
           </div>
 
           <div className="flex items-center gap-2">
@@ -165,17 +177,32 @@ export function AppShell({ role, children }: AppShellProps) {
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end">
+                {userEmail ? (
+                  <>
+                    <div className="px-2.5 py-1.5 text-xs text-muted-foreground">
+                      {userEmail}
+                    </div>
+                    <DropdownMenuSeparator />
+                  </>
+                ) : null}
                 <DropdownMenuItem asChild>
-                  <Link href={isStudent ? "/student/profile" : "/admin/dashboard"}>
+                  <Link
+                    href={isStudent ? "/student/profile" : "/admin/dashboard"}
+                  >
                     {isStudent ? "Student Profile" : "Admin Overview"}
                   </Link>
                 </DropdownMenuItem>
-                <DropdownMenuItem asChild>
-                  <Link href={switchHref}>{switchLabel}</Link>
-                </DropdownMenuItem>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem asChild>
-                  <Link href="/login">Sign In Page</Link>
+                  <form action={logoutAction} className="w-full">
+                    <button
+                      type="submit"
+                      className="flex w-full items-center gap-2 text-left text-destructive cursor-pointer"
+                    >
+                      <LogOut className="h-3.5 w-3.5" />
+                      Sign out
+                    </button>
+                  </form>
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>

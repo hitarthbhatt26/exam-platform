@@ -1,12 +1,26 @@
 /**
- * Supabase environment configuration placeholder.
- * Actual client/server initialization will be implemented in the Supabase integration phase.
+ * Public Supabase configuration (safe for client and server).
+ * Never put SUPABASE_SERVICE_ROLE_KEY in NEXT_PUBLIC_* variables.
  */
+export function getSupabasePublicEnv() {
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim() ?? "";
+  const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY?.trim() ?? "";
+
+  return {
+    url,
+    anonKey,
+    isConfigured: Boolean(url && anonKey),
+  };
+}
+
 export const supabaseConfig = {
-  url: process.env.NEXT_PUBLIC_SUPABASE_URL ?? "",
-  anonKey: process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ?? "",
-  isConfigured: Boolean(
-    process.env.NEXT_PUBLIC_SUPABASE_URL &&
-      process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
-  ),
+  get url() {
+    return getSupabasePublicEnv().url;
+  },
+  get anonKey() {
+    return getSupabasePublicEnv().anonKey;
+  },
+  get isConfigured() {
+    return getSupabasePublicEnv().isConfigured;
+  },
 } as const;
